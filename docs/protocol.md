@@ -101,7 +101,7 @@ Reply format: A0 00 00 n value CRC, where n is 1 or 4.
 |---|---|---|---|---|
 | 01 | 4 | — | Constant; probably an ID or configuration word | CB 47 02 FF |
 | 03 | 4 | float? | Unknown, read rarely. Not affected by the power level | 00 C0 8F 45 (4,600) |
-| 05 | 4 | float | Fuel pump dose per stroke, ml *(inferred)* | 0.022 |
+| 05 | 4 | float | Fuel pump dose per stroke, ml *(inferred; one refill check matched within about 1%)* | 0.022 |
 | 09 | 4 | uint32 | Total run time, seconds. Pauses while off; does not reset at each start | 0 → thousands |
 | 0B | 1 | uint8 | Error code. FF = no error, otherwise the E-number (01 = E1) | FF, 01 |
 | 0C | 4 | uint32 | Run state (see section 6) | 1–13, 23, 24 |
