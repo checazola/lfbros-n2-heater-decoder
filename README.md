@@ -127,4 +127,4 @@ Full details: **[docs/protocol.md](docs/protocol.md)**.
 
 Free for personal and non-commercial use. **For commercial use or licensing, contact [checazola](https://github.com/checazola) on GitHub.**
 
-Copyright © 2026 Carlos Arzola. "LF Bros" is used only to describe compatibility; this project is not affiliated with or endorsed by the heater's manufacturer.
+Copyright © 2026 checazola (github.com/checazola). "LF Bros" is used only to describe compatibility; this project is not affiliated with or endorsed by the heater's manufacturer.
