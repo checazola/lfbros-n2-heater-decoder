@@ -1,0 +1,89 @@
+# Example Home Assistant automations for the heater decoder.
+# Replace the placeholder entity IDs (CO sensor, phone) with your own.
+# Check your actual entity IDs under Settings > Devices > Heater Decoder.
+
+# 1. CO safety: warn, then shut the heater off over RF and confirm it really
+#    stopped using the decoder's Heater Status. Requires the optional RF
+#    section of the ESPHome config.
+#    This is NOT a replacement for a certified CO alarm.
+- id: heater_co_shutoff
+  alias: "CO alarm - warn and shut off diesel heater"
+  mode: single
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.garage_co          # your CO sensor, in ppm
+      above: 35
+      for: "00:08:00"
+      id: warning
+    - trigger: numeric_state
+      entity_id: sensor.garage_co
+      above: 70
+      for: "00:01:00"
+      id: danger
+  actions:
+    - action: notify.mobile_app_your_phone
+      data:
+        title: "CO in the garage"
+        message: >-
+          CO is {{ states('sensor.garage_co') }} ppm. Shutting the diesel heater off.
+        data:
+          priority: high
+    - repeat:
+        sequence:
+          - action: button.press
+            target:
+              entity_id: button.heater_decoder_rf_heater_off
+          - delay: "00:00:10"
+        until:
+          - condition: or
+            conditions:
+              - condition: state
+                entity_id: sensor.heater_decoder_heater_status
+                state: ["Cooling down", "Off"]
+              - condition: template
+                value_template: "{{ repeat.index >= 6 }}"
+    - if:
+        - condition: not
+          conditions:
+            - condition: state
+              entity_id: sensor.heater_decoder_heater_status
+              state: ["Cooling down", "Off"]
+      then:
+        - action: notify.mobile_app_your_phone
+          data:
+            title: "Heater did NOT shut off"
+            message: "The RF Off command was not confirmed. Turn the heater off at the panel."
+            data:
+              priority: high
+
+# 2. Error alert: notify when the controller reports an error code.
+- id: heater_error_alert
+  alias: "Diesel heater - error alert"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: sensor.heater_decoder_heater_error
+      not_to: ["None", "unknown", "unavailable"]
+      not_from: ["unavailable"]
+  actions:
+    - variables:
+        code: "{{ trigger.to_state.state.split(' ')[0] }}"
+        fixes:
+          E0: "Motherboard failure - clean or replace the motherboard."
+          E1: "Starting failure - check fuel level, bubbles in the fuel line, fuel pump."
+          E2: "Flame went out - check air intake/outlet and fuel pump."
+          E3: "Abnormal voltage - check supply voltage and wiring."
+          E4: "Premature ignition - leftover fuel from an improper shutdown; restart."
+          E6: "Motherboard sensor failure - check for overheating."
+          E7: "Fuel pump failure - check pump plug and wiring."
+          E8: "Fan motor failure - check for a stuck blade or loose plug."
+          E9: "Glow plug failure - check for a short."
+          E10: "Body overtemperature - check air intake/outlet and the temperature sensor."
+          E11: "Sensor failure - check the sensor plug."
+          E12: "Glow plug open circuit - check glow plug plug and wiring."
+    - action: notify.mobile_app_your_phone
+      data:
+        title: "Diesel heater: {{ trigger.to_state.state }}"
+        message: "{{ fixes.get(code, 'See the heater manual.') }}"
+        data:
+          priority: high

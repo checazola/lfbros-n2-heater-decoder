@@ -1,0 +1,41 @@
+# Example Home Assistant scripts. The setpoint scripts need the optional RF
+# section of the ESPHome config. Check your button entity IDs: Home Assistant
+# turns "RF Heater +" and "RF Heater -" into IDs like
+# button.heater_decoder_rf_heater and button.heater_decoder_rf_heater_2.
+
+# The panel ignores the first + / - press (it only wakes the display),
+# so each script presses twice, 1.2 s apart.
+heater_setpoint_up:
+  alias: "Heater setpoint up"
+  icon: mdi:thermometer-plus
+  sequence:
+    - action: button.press
+      target:
+        entity_id: button.heater_decoder_rf_heater      # RF Heater +
+    - delay: "00:00:01.200"
+    - action: button.press
+      target:
+        entity_id: button.heater_decoder_rf_heater
+
+heater_setpoint_down:
+  alias: "Heater setpoint down"
+  icon: mdi:thermometer-minus
+  sequence:
+    - action: button.press
+      target:
+        entity_id: button.heater_decoder_rf_heater_2    # RF Heater -
+    - delay: "00:00:01.200"
+    - action: button.press
+      target:
+        entity_id: button.heater_decoder_rf_heater_2
+
+# Resets the estimated fuel gauge after filling the tank (see fuel_gauge.yaml).
+heater_tank_filled:
+  alias: "Heater tank filled"
+  icon: mdi:gas-station
+  sequence:
+    - action: utility_meter.calibrate
+      target:
+        entity_id: sensor.heater_fuel_since_fill
+      data:
+        value: "0"

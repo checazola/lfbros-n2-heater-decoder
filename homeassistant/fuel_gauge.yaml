@@ -1,0 +1,32 @@
+# Estimated fuel tank gauge (configuration.yaml or a package).
+#
+# The controller has no fuel level sensor. This estimates the level from the
+# decoder's "Fuel Used" sensor (pump strokes x ~0.022 ml). Check the factor
+# against a real refill and adjust it in the ESPHome config if needed.
+# Set TANK_L to your tank size. After filling up, run script.heater_tank_filled.
+
+utility_meter:
+  heater_fuel_since_fill:
+    name: "Heater fuel since fill"
+    source: sensor.heater_decoder_fuel_used
+    periodically_resetting: true
+
+template:
+  - sensor:
+      - name: "Heater fuel level"
+        unique_id: heater_fuel_level
+        unit_of_measurement: "L"
+        device_class: volume
+        state_class: measurement
+        state: >-
+          {% set tank_l = 5.0 %}
+          {% set used = states('sensor.heater_fuel_since_fill') | float(0) %}
+          {% set unit = state_attr('sensor.heater_fuel_since_fill', 'unit_of_measurement') %}
+          {% if unit == 'gal' %}{% set used = used * 3.78541 %}{% endif %}
+          {{ [tank_l - used, 0] | max | round(2) }}
+      - name: "Heater fuel level percent"
+        unique_id: heater_fuel_level_percent
+        unit_of_measurement: "%"
+        state: >-
+          {% set tank_l = 5.0 %}
+          {{ ((states('sensor.heater_fuel_level') | float(0)) / tank_l * 100) | round(0) }}
