@@ -1,0 +1,21 @@
+Copyright (c) 2026 Carlos Arzola (github.com/checazola)
+
+This repository uses two licenses.
+
+1. Software: everything in esphome/ and homeassistant/
+
+   Licensed under the PolyForm Noncommercial License 1.0.0.
+   The full license terms are at:
+   https://polyformproject.org/licenses/noncommercial/1.0.0/
+
+   Required Notice: Copyright (c) 2026 Carlos Arzola (github.com/checazola)
+
+2. Documentation and designs: everything in docs/ and case/, and README.md
+
+   Licensed under the Creative Commons Attribution-NonCommercial 4.0
+   International License (CC BY-NC 4.0).
+   The full license terms are at:
+   https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Commercial use of any part of this repository requires permission from the
+copyright holder. For commercial licensing, contact checazola on GitHub.
