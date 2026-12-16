@@ -115,7 +115,7 @@ Full details: **[docs/protocol.md](docs/protocol.md)**.
 ## Status / open items
 
 - Registers `03` and `10` are not decoded yet.
-- The fuel factor (~0.022 ml per pump stroke) comes from register `05` and still needs checking against real refills.
+- The fuel factor (~0.022 ml per pump stroke) comes from register `05`. One refill check matched within about 1% (2.43 L counted vs 2.4 L added); more fill-to-fill checks are welcome.
 - Tested on one LF Bros N2. Other heaters that use the same panel and controller may work; reports are welcome.
 
 ---
